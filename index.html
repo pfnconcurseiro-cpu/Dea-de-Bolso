@@ -1,0 +1,1098 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
+  <meta name="theme-color" content="#0a0a0a"/>
+  <meta name="apple-mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+  <meta name="apple-mobile-web-app-title" content="DEA Bolso"/>
+  <title>DEA Bolso — SBV AHA</title>
+  <link rel="manifest" href="manifest.json"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Sora:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg:#0a0a0a; --surface:#141414; --surface2:#1e1e1e;
+      --border:rgba(255,255,255,0.08); --border2:rgba(255,255,255,0.16);
+      --text:#f0f0f0; --muted:#888; --hint:#444;
+      --red:#e84040; --red-dim:#7a1f1f; --red-bg:rgba(232,64,64,0.12);
+      --blue:#3b8be8; --blue-bg:rgba(59,139,232,0.12);
+      --green:#2ec780; --green-bg:rgba(46,199,128,0.10);
+      --amber:#f0a030; --amber-bg:rgba(240,160,48,0.12);
+      --purple:#a78bfa; --purple-bg:rgba(167,139,250,0.12);
+      --font:'Sora',sans-serif; --mono:'DM Mono',monospace;
+      --r:12px; --r-lg:18px;
+    }
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    html,body{height:100%;background:var(--bg);color:var(--text);font-family:var(--font);font-size:16px;line-height:1.5;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+    #app{max-width:430px;margin:0 auto;padding:0 16px 40px}
+
+    /* HEADER */
+    .hdr{display:flex;align-items:center;justify-content:space-between;padding:16px 0 14px;border-bottom:1px solid var(--border);margin-bottom:20px}
+    .hdr-logo{display:flex;align-items:center;gap:10px}
+    .hdr-icon{width:32px;height:32px;background:var(--red);border-radius:8px;display:flex;align-items:center;justify-content:center}
+    .hdr-icon svg{width:18px;height:18px}
+    .hdr-title{font-size:15px;font-weight:600;letter-spacing:-0.02em}
+    .hdr-sub{font-size:11px;color:var(--muted);font-family:var(--mono)}
+    .hdr-gps{font-size:11px;color:var(--muted);font-family:var(--mono);text-align:right;max-width:160px}
+
+    /* SCREENS */
+    .screen{display:none}
+    .screen.active{display:block;animation:fadeIn 0.2s ease}
+    @keyframes fadeIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+
+    /* CARD */
+    .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:20px;margin-bottom:12px}
+
+    /* BADGE */
+    .badge{display:inline-flex;align-items:center;gap:5px;font-size:10px;font-weight:600;font-family:var(--mono);letter-spacing:0.08em;text-transform:uppercase;padding:4px 10px;border-radius:20px;margin-bottom:12px}
+    .bdot{width:6px;height:6px;border-radius:50%}
+    .bdot.pulse{animation:pdot 1s infinite}
+    @keyframes pdot{0%,100%{opacity:1}50%{opacity:0.2}}
+    .b-red{background:var(--red-bg);color:var(--red)}
+    .b-blue{background:var(--blue-bg);color:var(--blue)}
+    .b-green{background:var(--green-bg);color:var(--green)}
+    .b-amber{background:var(--amber-bg);color:var(--amber)}
+    .b-purple{background:var(--purple-bg);color:var(--purple)}
+    .b-gray{background:var(--surface2);color:var(--muted)}
+
+    /* STEP PIPS */
+    .steps-row{display:flex;gap:6px;margin-bottom:18px;align-items:center}
+    .step-pip{height:4px;border-radius:2px;flex:1;background:var(--surface2);transition:background 0.3s}
+    .step-pip.done{background:var(--green)}
+    .step-pip.active{background:var(--amber)}
+
+    /* INSTRUCTIONS */
+    .instr-step{font-size:11px;font-family:var(--mono);color:var(--muted);margin-bottom:4px;text-transform:uppercase;letter-spacing:0.06em}
+    .instr-main{font-size:24px;font-weight:700;letter-spacing:-0.03em;line-height:1.2;min-height:60px;margin-bottom:4px}
+    .instr-sub{font-size:13px;color:var(--muted);font-family:var(--mono);min-height:18px;margin-bottom:18px}
+
+    /* TIMER URGENTE — grande, visível, muda de cor */
+    .timer-urgent{
+      display:flex;flex-direction:column;align-items:center;justify-content:center;
+      margin:0 auto 16px;
+      width:140px;height:140px;border-radius:50%;
+      border:4px solid var(--amber);
+      transition:border-color 0.3s,box-shadow 0.3s,background 0.3s;
+      position:relative;
+    }
+    .timer-urgent.critical{
+      border-color:var(--red);
+      box-shadow:0 0 32px rgba(232,64,64,0.5);
+      animation:pulse-ring 0.6s infinite alternate;
+    }
+    .timer-urgent.done-ok{border-color:var(--green);box-shadow:0 0 20px rgba(46,199,128,0.3)}
+    @keyframes pulse-ring{from{box-shadow:0 0 20px rgba(232,64,64,0.3)}to{box-shadow:0 0 44px rgba(232,64,64,0.7)}}
+    .timer-urgent-num{font-size:56px;font-weight:700;letter-spacing:-0.05em;line-height:1;color:var(--text)}
+    .timer-urgent-lbl{font-size:12px;font-family:var(--mono);color:var(--muted);margin-top:4px}
+    .timer-urgent-hint{font-size:11px;font-family:var(--mono);color:var(--hint);text-align:center;margin-bottom:12px}
+
+    /* SVG timer ring */
+    .timer-svg-wrap{position:relative;width:140px;height:140px;margin:0 auto 8px}
+    .timer-svg-wrap svg{position:absolute;top:0;left:0;transform:rotate(-90deg)}
+    .timer-ring-bg{fill:none;stroke:var(--surface2);stroke-width:6}
+    .timer-ring-fg{fill:none;stroke-width:6;stroke-linecap:round;transition:stroke-dashoffset 0.9s linear,stroke 0.3s}
+    .timer-center{position:absolute;top:0;left:0;width:140px;height:140px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+
+    /* TIMER BLOCK (pequeno, para SAMU) */
+    .timer-block{display:flex;align-items:center;gap:16px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--r);padding:14px 16px;margin-bottom:14px}
+    .timer-circle{width:64px;height:64px;border-radius:50%;flex-shrink:0;border:2.5px solid var(--border2);display:flex;flex-direction:column;align-items:center;justify-content:center;transition:border-color 0.3s,box-shadow 0.3s}
+    .timer-circle.urgent{border-color:var(--amber);box-shadow:0 0 16px rgba(240,160,48,0.25)}
+    .timer-num{font-size:26px;font-weight:700;letter-spacing:-0.04em;line-height:1}
+    .timer-unit{font-size:10px;color:var(--muted);font-family:var(--mono);margin-top:1px}
+    .timer-info{flex:1}
+    .timer-label{font-size:14px;font-weight:600;margin-bottom:3px}
+    .timer-hint{font-size:12px;color:var(--muted);font-family:var(--mono)}
+
+    /* PROGRESS BAR */
+    .prog-wrap{background:var(--surface2);border-radius:3px;height:5px;margin-bottom:16px;overflow:hidden}
+    .prog-bar{height:100%;border-radius:3px;transition:width 0.9s linear}
+
+    /* AVISO AUTO-AVANÇO */
+    .auto-advance-bar{
+      height:3px;background:var(--red);border-radius:2px;
+      width:100%;transition:width 1s linear;margin-bottom:10px;
+    }
+    .auto-advance-note{font-size:11px;font-family:var(--mono);color:var(--hint);text-align:center;margin-bottom:12px}
+
+    /* BUTTONS */
+    .btn-action{width:100%;padding:16px;font-family:var(--font);font-size:16px;font-weight:600;border:none;border-radius:var(--r);cursor:pointer;transition:transform 0.1s,opacity 0.15s;letter-spacing:-0.01em}
+    .btn-action:active{transform:scale(0.97)}
+    .btn-action:disabled{opacity:0.35;cursor:default}
+    .btn-red{background:var(--red);color:#fff}
+    .btn-green{background:var(--green);color:#0a2016}
+    .btn-amber{background:var(--amber);color:#1a0e00}
+    .btn-blue{background:var(--blue-bg);color:var(--blue);border:1px solid rgba(59,139,232,0.3)}
+    .btn-ghost{width:100%;padding:12px;font-family:var(--font);font-size:14px;background:transparent;color:var(--muted);border:1px solid var(--border);border-radius:var(--r);cursor:pointer;margin-top:8px;transition:background 0.12s,color 0.12s}
+    .btn-ghost:hover{background:var(--surface2);color:var(--text)}
+
+    /* VISUAL COMPRESSÃO */
+    #hands-g{transition:transform 0.08s ease-out}
+    #depth-bar{transition:width 0.08s ease-out}
+
+    /* RING SBV */
+    .ring-wrap{display:flex;justify-content:center;margin-bottom:16px}
+    .ring{width:110px;height:110px;border-radius:50%;border:2.5px solid var(--border2);display:flex;flex-direction:column;align-items:center;justify-content:center;transition:border-color 0.05s,transform 0.05s,box-shadow 0.05s}
+    .ring.pc{border-color:var(--red);transform:scale(1.1);box-shadow:0 0 24px rgba(232,64,64,0.3)}
+    .ring.pv{border-color:var(--blue);transform:scale(1.07);box-shadow:0 0 20px rgba(59,139,232,0.3)}
+    .ring-num{font-size:36px;font-weight:700;letter-spacing:-0.04em}
+    .ring-unit{font-size:11px;color:var(--muted);font-family:var(--mono);margin-top:2px}
+
+    /* DOTS */
+    .dots-wrap{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:14px;min-height:24px}
+    .dot{width:22px;height:22px;border-radius:50%;background:var(--surface2);border:1px solid var(--border);transition:background 0.08s,border-color 0.08s,transform 0.06s}
+    .dot.dc{background:var(--red);border-color:var(--red-dim)}
+    .dot.dv{background:var(--blue);border-color:#1a3f6e}
+    .dot.cur{background:var(--amber);border-color:var(--amber);transform:scale(1.2)}
+
+    /* STATS */
+    .stats-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:16px}
+    .sbox{background:var(--surface2);border:1px solid var(--border);border-radius:var(--r);padding:12px 8px;text-align:center}
+    .sval{font-size:22px;font-weight:700;letter-spacing:-0.03em}
+    .slbl{font-size:10px;color:var(--muted);font-family:var(--mono);margin-top:3px}
+
+    /* LOG */
+    .log-box{max-height:100px;overflow-y:auto;font-size:11px;font-family:var(--mono);color:var(--hint);padding:10px;background:var(--bg);border:1px solid var(--border);border-radius:var(--r);margin-bottom:14px}
+    .log-row{padding:2px 0;border-bottom:1px solid rgba(255,255,255,0.03)}
+    .log-time{color:var(--muted)}
+
+    /* SAMU */
+    .samu-btn{width:100%;padding:14px;font-family:var(--font);font-size:15px;font-weight:600;background:var(--blue-bg);color:var(--blue);border:1px solid rgba(59,139,232,0.25);border-radius:var(--r);cursor:pointer;margin-bottom:10px;display:flex;align-items:center;justify-content:center;gap:8px;transition:background 0.12s}
+    .samu-btn:hover{background:rgba(59,139,232,0.2)}
+    .samu-dot{width:8px;height:8px;border-radius:50%;background:var(--blue);animation:pdot 1s infinite}
+
+    /* REPORT */
+    .report-row{display:flex;justify-content:space-between;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--border);font-size:13px;gap:12px}
+    .report-row:last-child{border-bottom:none}
+    .r-lbl{color:var(--muted);flex-shrink:0}
+    .r-val{font-weight:600;text-align:right;font-family:var(--mono);font-size:12px}
+    .report-events-title{font-size:10px;font-family:var(--mono);color:var(--hint);text-transform:uppercase;letter-spacing:0.08em;margin:16px 0 6px}
+    .report-event{font-size:11px;font-family:var(--mono);color:var(--muted);padding:2px 0}
+    .saved-msg{font-size:12px;font-family:var(--mono);text-align:center;margin-top:8px;min-height:16px;color:var(--green)}
+
+    .hands-diagram{background:var(--surface2);border:1px solid var(--border);border-radius:var(--r);padding:16px;margin-bottom:14px;text-align:center}
+    .hands-diagram svg{width:100%;max-width:200px;height:auto}
+    .hands-lbl{font-size:12px;color:var(--muted);font-family:var(--mono);margin-top:8px}
+
+    /* INDICADOR DE VOZ */
+    .voice-pill{display:inline-flex;align-items:center;gap:5px;background:var(--surface2);border:1px solid var(--border);border-radius:20px;padding:4px 10px;font-size:10px;font-family:var(--mono);color:var(--muted)}
+    .vp-dot{width:6px;height:6px;border-radius:50%;background:var(--hint);flex-shrink:0;transition:background 0.2s}
+    .vp-dot.idle{background:var(--green)}
+    .vp-dot.listening{background:var(--green);animation:pdot 0.7s infinite}
+    .vp-dot.heard{background:var(--amber);animation:none}
+    .vp-dot.paused{background:var(--hint);animation:none}
+    .vp-dot.error{background:var(--red);animation:none}
+    .voice-heard{font-size:10px;font-family:var(--mono);color:var(--amber);opacity:0;transition:opacity 0.3s;text-align:center;margin-bottom:8px;min-height:14px}
+
+    /* CHIPS DE COMANDO */
+    .cmd-box{background:var(--surface2);border:1px solid var(--border);border-radius:var(--r);padding:10px 12px;margin-top:10px}
+    .cmd-title{font-size:10px;font-family:var(--mono);color:var(--hint);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:6px}
+    .cmd-chip{display:inline-block;background:var(--bg);border:1px solid var(--border2);border-radius:20px;padding:3px 9px;margin:2px 3px 2px 0;color:var(--text);font-size:11px;font-family:var(--mono)}
+  </style>
+</head>
+<body>
+<div id="app">
+
+  <div class="hdr">
+    <div class="hdr-logo">
+      <div class="hdr-icon">
+        <svg viewBox="0 0 18 18" fill="none"><path d="M9 2v14M2 9h14" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/></svg>
+      </div>
+      <div>
+        <div class="hdr-title">DEA Bolso</div>
+        <div class="hdr-sub">SBV · AHA 2020</div>
+      </div>
+    </div>
+    <div class="hdr-gps" id="gps-line">localizando...</div>
+  </div>
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+    <div class="voice-pill" id="voice-pill">
+      <span class="vp-dot paused"></span>
+      <span class="vp-lbl">iniciando...</span>
+    </div>
+    <div class="voice-heard" id="voice-heard" style="margin:0;flex:1;text-align:right;padding-left:8px"></div>
+  </div>
+
+  <!-- PASSO 1: AVALIAÇÃO INICIAL (resposta + pulso + respiração simultâneos) -->
+  <div class="screen active" id="sc-resposta">
+    <div class="card">
+      <div class="steps-row">
+        <div class="step-pip active"></div><div class="step-pip"></div><div class="step-pip"></div>
+        <div class="step-pip"></div><div class="step-pip"></div><div class="step-pip"></div>
+      </div>
+      <span class="badge b-amber"><span class="bdot pulse" style="background:var(--amber)"></span>passo 1 de 6</span>
+      <div class="instr-step">avaliação inicial — simultânea</div>
+      <div class="instr-main">Chame, sacuda e avalie o paciente</div>
+      <div class="instr-sub">resposta · pulso carotídeo · respiração — ao mesmo tempo</div>
+
+      <!-- Timer urgente circular -->
+      <div class="timer-svg-wrap">
+        <svg width="140" height="140" viewBox="0 0 140 140">
+          <circle class="timer-ring-bg" cx="70" cy="70" r="62"/>
+          <circle class="timer-ring-fg" id="ring1-fg" cx="70" cy="70" r="62"
+            stroke="var(--amber)" stroke-dasharray="389.6" stroke-dashoffset="0"/>
+        </svg>
+        <div class="timer-center">
+          <span style="font-size:52px;font-weight:700;letter-spacing:-0.05em;line-height:1" id="tn-resp">10</span>
+          <span style="font-size:12px;font-family:var(--mono);color:var(--muted)">seg</span>
+        </div>
+      </div>
+
+      <!-- 3 verificações simultâneas -->
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px">
+        <div style="background:var(--surface2);border:1px solid var(--border);border-radius:var(--r);padding:10px;text-align:center">
+          <div style="font-size:18px;margin-bottom:4px">🗣️</div>
+          <div style="font-size:11px;font-family:var(--mono);color:var(--muted);line-height:1.4">Chame e sacuda os ombros</div>
+        </div>
+        <div style="background:var(--surface2);border:1px solid var(--border);border-radius:var(--r);padding:10px;text-align:center">
+          <div style="font-size:18px;margin-bottom:4px">✋</div>
+          <div style="font-size:11px;font-family:var(--mono);color:var(--muted);line-height:1.4">Palpe pulso carotídeo</div>
+        </div>
+        <div style="background:var(--surface2);border:1px solid var(--border);border-radius:var(--r);padding:10px;text-align:center">
+          <div style="font-size:18px;margin-bottom:4px">👁️</div>
+          <div style="font-size:11px;font-family:var(--mono);color:var(--muted);line-height:1.4">Observe o tórax elevar</div>
+        </div>
+      </div>
+
+      <div class="auto-advance-note" id="aa-note1">avança automaticamente em <span id="aa-cnt1">10</span>s → PCR confirmada</div>
+      <div class="prog-wrap"><div class="prog-bar" id="pb-resp" style="background:var(--amber);width:100%"></div></div>
+
+      <button class="btn-action btn-red" style="margin-bottom:8px" onclick="nextStep('resposta','semresp')">Sem resposta / sem pulso / sem respiração</button>
+      <button class="btn-ghost" onclick="nextStep('resposta','soropulso')">Tem pulso, sem respiração</button>
+      <button class="btn-ghost" onclick="nextStep('resposta','comresp')">Paciente responsivo / respirando</button>
+      <div class="cmd-box">
+        <div class="cmd-title">comandos de voz</div>
+        <span class="cmd-chip">"sem resposta"</span><span class="cmd-chip">"sem pulso"</span><span class="cmd-chip">"tem pulso"</span><span class="cmd-chip">"responsivo"</span>
+      </div>
+    </div>
+    <button class="samu-btn" onclick="callSamu()"><span class="samu-dot"></span>SAMU — 192</button>
+  </div>
+
+  <!-- PASSO 3: CHAMAR SAMU -->
+  <div class="screen" id="sc-samu">
+    <div class="card">
+      <div class="steps-row">
+        <div class="step-pip done"></div><div class="step-pip active"></div><div class="step-pip"></div>
+        <div class="step-pip"></div><div class="step-pip"></div><div class="step-pip"></div>
+      </div>
+      <span class="badge b-blue"><span class="bdot pulse" style="background:var(--blue)"></span>passo 2 de 6</span>
+      <div class="instr-step">ativar serviço de emergência</div>
+      <div class="instr-main">Ligue para o SAMU agora</div>
+      <div class="instr-sub">informe: local · sexo · idade · PCR em andamento</div>
+      <div class="timer-block">
+        <div class="timer-circle" id="tc-samu">
+          <span class="timer-num" id="tn-samu">30</span>
+          <span class="timer-unit">seg</span>
+        </div>
+        <div class="timer-info">
+          <div class="timer-label">Ligue agora</div>
+          <div class="timer-hint">não interrompa a avaliação · fale com clareza</div>
+        </div>
+      </div>
+      <div class="prog-wrap"><div class="prog-bar" id="pb-samu" style="background:var(--blue);width:100%"></div></div>
+      <button class="btn-action btn-blue" onclick="callSamu()" style="margin-bottom:10px">Ligar 192 — SAMU</button>
+      <button class="btn-action btn-amber" onclick="nextStep('samu','ok')">SAMU acionado — continuar</button>
+      <div class="cmd-box">
+        <div class="cmd-title">comandos de voz</div>
+        <span class="cmd-chip">"ligar samu"</span><span class="cmd-chip">"ligar para o samu"</span><span class="cmd-chip">"samu acionado"</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- PASSO 4: VENTILAÇÃO -->
+  <div class="screen" id="sc-ventilacao">
+    <div class="card">
+      <div class="steps-row">
+        <div class="step-pip done"></div><div class="step-pip done"></div><div class="step-pip active"></div>
+        <div class="step-pip"></div><div class="step-pip"></div><div class="step-pip"></div>
+      </div>
+      <span class="badge b-purple"><span class="bdot" style="background:var(--purple)"></span>passo 3 de 6</span>
+      <div class="instr-step">modo de atendimento</div>
+      <div class="instr-main">Você se sente confortável em realizar ventilações?</div>
+      <div class="instr-sub">boca a boca ou com barreira de proteção</div>
+      <div style="background:var(--surface2);border:1px solid var(--border);border-radius:var(--r);padding:14px 16px;margin-bottom:16px">
+        <div style="font-size:13px;color:var(--muted);font-family:var(--mono);margin-bottom:10px;line-height:1.6">
+          Se não se sentir confortável, realize <span style="color:var(--text);font-weight:500">compressões contínuas</span> sem ventilação — conforme AHA, é igualmente eficaz para leigos.
+        </div>
+        <div style="display:flex;gap:12px;flex-wrap:wrap">
+          <div style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)">
+            <div style="width:8px;height:8px;border-radius:50%;background:var(--green);flex-shrink:0"></div>Com ventilação: ciclos 30:2
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)">
+            <div style="width:8px;height:8px;border-radius:50%;background:var(--amber);flex-shrink:0"></div>Sem ventilação: compressões contínuas
+          </div>
+        </div>
+      </div>
+      <button class="btn-action btn-green" style="margin-bottom:10px;background:#2ec780;color:#0a2016" onclick="escolherVentilacao(true)">
+        Sim, realizarei ventilações (30:2)
+      </button>
+      <button class="btn-action btn-amber" onclick="escolherVentilacao(false)">
+        Não — somente compressões
+      </button>
+      <div class="cmd-box">
+        <div class="cmd-title">comandos de voz</div>
+        <span class="cmd-chip">"realizar ventilações"</span><span class="cmd-chip">"sim"</span><span class="cmd-chip">"somente compressões"</span><span class="cmd-chip">"não"</span>
+      </div>
+    </div>
+    <button class="samu-btn" onclick="callSamu()"><span class="samu-dot"></span>SAMU — 192</button>
+  </div>
+
+  <!-- PASSO 4: POSICIONAR MÃOS -->
+  <div class="screen" id="sc-posicao">
+    <div class="card">
+      <div class="steps-row">
+        <div class="step-pip done"></div><div class="step-pip done"></div><div class="step-pip done"></div>
+        <div class="step-pip active"></div><div class="step-pip"></div><div class="step-pip"></div>
+      </div>
+      <span class="badge b-purple"><span class="bdot" style="background:var(--purple)"></span>passo 4 de 6</span>
+      <div class="instr-step">posicionamento</div>
+      <div class="instr-main">Posicione as mãos no tórax</div>
+      <div class="instr-sub">centro do peito · terço inferior do esterno</div>
+
+      <!-- Diagrama de posicionamento -->
+      <div style="background:var(--surface2);border:1px solid var(--border);border-radius:var(--r);padding:16px;margin-bottom:14px">
+        <svg viewBox="0 0 200 120" fill="none" xmlns="http://www.w3.org/2000/svg" width="100%" style="display:block;max-width:240px;margin:0 auto">
+          <!-- Tórax frontal -->
+          <rect x="60" y="10" width="80" height="100" rx="40" fill="var(--surface2)" stroke="var(--border2)" stroke-width="1.5"/>
+          <!-- Linha central (esterno) -->
+          <line x1="100" y1="10" x2="100" y2="110" stroke="var(--border2)" stroke-width="1" stroke-dasharray="4 3"/>
+          <!-- Zona de compressão — terço inferior destacado -->
+          <rect x="78" y="62" width="44" height="16" rx="5" fill="rgba(232,64,64,0.18)" stroke="#e84040" stroke-width="1.5"/>
+          <!-- Mão inferior (calcanhar) -->
+          <rect x="80" y="58" width="40" height="12" rx="6" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.25)" stroke-width="1"/>
+          <!-- Mão superior sobreposta -->
+          <rect x="82" y="47" width="36" height="12" rx="6" fill="rgba(255,255,255,0.18)" stroke="rgba(255,255,255,0.35)" stroke-width="1.5"/>
+          <!-- Dedos levantados mão superior -->
+          <line x1="88" y1="47" x2="86" y2="40" stroke="rgba(255,255,255,0.25)" stroke-width="2.5" stroke-linecap="round"/>
+          <line x1="94" y1="47" x2="92" y2="39" stroke="rgba(255,255,255,0.25)" stroke-width="2.5" stroke-linecap="round"/>
+          <line x1="100" y1="46" x2="99" y2="38" stroke="rgba(255,255,255,0.25)" stroke-width="2.5" stroke-linecap="round"/>
+          <line x1="106" y1="47" x2="106" y2="39" stroke="rgba(255,255,255,0.25)" stroke-width="2.5" stroke-linecap="round"/>
+          <line x1="112" y1="47" x2="113" y2="40" stroke="rgba(255,255,255,0.25)" stroke-width="2.5" stroke-linecap="round"/>
+          <!-- Seta e label zona -->
+          <line x1="130" y1="70" x2="124" y2="70" stroke="#e84040" stroke-width="1.2"/>
+          <polygon points="124,70 128,67 128,73" fill="#e84040"/>
+          <text x="133" y="67" font-size="8" font-family="DM Mono,monospace" fill="#e84040">terço</text>
+          <text x="133" y="76" font-size="8" font-family="DM Mono,monospace" fill="#e84040">inferior</text>
+          <!-- Costelas esquerdas -->
+          <path d="M98 35 Q80 32 66 38" fill="none" stroke="rgba(255,255,255,0.07)" stroke-width="1.5" stroke-linecap="round"/>
+          <path d="M98 48 Q78 44 64 52" fill="none" stroke="rgba(255,255,255,0.07)" stroke-width="1.5" stroke-linecap="round"/>
+          <path d="M98 60 Q78 56 64 64" fill="none" stroke="rgba(255,255,255,0.07)" stroke-width="1.5" stroke-linecap="round"/>
+          <!-- Costelas direitas -->
+          <path d="M102 35 Q120 32 134 38" fill="none" stroke="rgba(255,255,255,0.07)" stroke-width="1.5" stroke-linecap="round"/>
+          <path d="M102 48 Q122 44 136 52" fill="none" stroke="rgba(255,255,255,0.07)" stroke-width="1.5" stroke-linecap="round"/>
+          <path d="M102 60 Q122 56 136 64" fill="none" stroke="rgba(255,255,255,0.07)" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+        <div style="font-size:11px;font-family:var(--mono);color:var(--muted);text-align:center;margin-top:8px;line-height:1.7">
+          calcanhar da mão dominante · dedos entrelaçados levantados<br/>
+          cotovelos travados · peso do corpo sobre os braços
+        </div>
+      </div>
+
+      <!-- Timer de 5s com auto-avanço -->
+      <div class="auto-advance-note" id="aa-posicao-note">
+        inicia automaticamente em <span id="aa-posicao-cnt">5</span>s
+      </div>
+      <div class="prog-wrap"><div class="prog-bar" id="pb-posicao" style="background:var(--purple);width:100%"></div></div>
+
+      <button class="btn-action btn-red" onclick="startSBV()">Posicionado — iniciar compressões</button>
+      <div class="cmd-box" style="margin-top:10px">
+        <div class="cmd-title">comandos de voz</div>
+        <span class="cmd-chip">"posicionado"</span><span class="cmd-chip">"iniciar compressões"</span>
+      </div>
+    </div>
+    <button class="samu-btn" onclick="callSamu()"><span class="samu-dot"></span>SAMU — 192</button>
+  </div>
+
+  <!-- PASSO 6: SBV ATIVO -->
+  <div class="screen" id="sc-sbv">
+    <div class="card">
+      <div class="steps-row">
+        <div class="step-pip done"></div><div class="step-pip done"></div><div class="step-pip done"></div>
+        <div class="step-pip done"></div><div class="step-pip active"></div><div class="step-pip"></div>
+      </div>
+      <span class="badge b-gray" id="pbadge"><span class="bdot" id="pbadge-dot" style="background:var(--muted)"></span><span id="pbadge-txt">pronto</span></span>
+      <div class="instr-main" id="instr">Preparando...</div>
+      <div class="instr-sub" id="sub-instr">aguarde</div>
+
+      <!-- Visual de compressão -->
+      <div id="comp-visual" style="margin-bottom:16px">
+        <svg id="comp-svg" viewBox="0 0 320 180" width="100%" style="display:block">
+          <defs>
+            <marker id="arr-d" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+              <path d="M2 1L8 5L2 9" fill="none" stroke="#e84040" stroke-width="2" stroke-linecap="round"/>
+            </marker>
+          </defs>
+          <g id="torso-g">
+            <rect x="90" y="30" width="140" height="110" rx="24" fill="#1e1e1e" stroke="rgba(255,255,255,0.15)" stroke-width="1.5"/>
+            <rect x="152" y="38" width="16" height="94" rx="4" fill="rgba(255,255,255,0.07)" stroke="rgba(255,255,255,0.12)" stroke-width="1"/>
+            <path d="M152 60 Q130 56 112 62" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="1.5" stroke-linecap="round"/>
+            <path d="M152 72 Q128 68 108 76" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="1.5" stroke-linecap="round"/>
+            <path d="M152 84 Q128 80 108 90" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="1.5" stroke-linecap="round"/>
+            <path d="M152 96 Q130 93 112 102" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="1.5" stroke-linecap="round"/>
+            <path d="M168 60 Q190 56 208 62" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="1.5" stroke-linecap="round"/>
+            <path d="M168 72 Q192 68 212 76" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="1.5" stroke-linecap="round"/>
+            <path d="M168 84 Q192 80 212 90" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="1.5" stroke-linecap="round"/>
+            <path d="M168 96 Q190 93 208 102" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="1.5" stroke-linecap="round"/>
+          </g>
+          <rect id="comp-zone" x="147" y="88" width="26" height="28" rx="5" fill="rgba(232,64,64,0.15)" stroke="#e84040" stroke-width="1.5" stroke-dasharray="3 2"/>
+          <g id="hands-g" transform="translate(0,0)">
+            <rect x="138" y="68" width="44" height="22" rx="8" fill="#2a2a2a" stroke="rgba(255,255,255,0.2)" stroke-width="1"/>
+            <rect x="142" y="72" width="36" height="14" rx="5" fill="#333" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>
+            <line x1="149" y1="72" x2="149" y2="68" stroke="rgba(255,255,255,0.15)" stroke-width="2" stroke-linecap="round"/>
+            <line x1="156" y1="72" x2="156" y2="68" stroke="rgba(255,255,255,0.15)" stroke-width="2" stroke-linecap="round"/>
+            <line x1="163" y1="72" x2="163" y2="68" stroke="rgba(255,255,255,0.15)" stroke-width="2" stroke-linecap="round"/>
+            <line x1="170" y1="72" x2="170" y2="68" stroke="rgba(255,255,255,0.15)" stroke-width="2" stroke-linecap="round"/>
+            <rect x="138" y="48" width="44" height="22" rx="8" fill="#2a2a2a" stroke="rgba(255,255,255,0.2)" stroke-width="1"/>
+            <rect x="142" y="52" width="36" height="14" rx="5" fill="#333" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>
+          </g>
+          <g>
+            <rect x="252" y="20" width="52" height="32" rx="8" fill="#1e1e1e" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>
+            <text id="ring-num" x="278" y="32" text-anchor="middle" font-size="16" font-weight="700" font-family="Sora,sans-serif" fill="#f0f0f0" dominant-baseline="central">—</text>
+            <text id="ring-unit" x="278" y="46" text-anchor="middle" font-size="9" font-family="DM Mono,monospace" fill="#888">bpm</text>
+          </g>
+          <text x="160" y="170" text-anchor="middle" font-size="9" font-family="DM Mono,monospace" fill="#555">terço inferior do esterno</text>
+        </svg>
+        <div style="display:flex;align-items:center;gap:10px;margin:0 4px 4px">
+          <span style="font-size:10px;font-family:var(--mono);color:var(--hint);white-space:nowrap">profundidade</span>
+          <div style="flex:1;height:6px;background:var(--surface2);border-radius:3px;overflow:hidden">
+            <div id="depth-bar" style="height:100%;width:0%;background:var(--red);border-radius:3px"></div>
+          </div>
+          <span style="font-size:10px;font-family:var(--mono);color:var(--hint);white-space:nowrap">5–6 cm</span>
+        </div>
+      </div>
+
+      <div class="dots-wrap" id="dots"></div>
+      <div class="prog-wrap"><div class="prog-bar" id="prog-bar"></div></div>
+      <div class="stats-grid">
+        <div class="sbox"><div class="sval" id="s-ciclos">0</div><div class="slbl">ciclos</div></div>
+        <div class="sbox"><div class="sval" id="s-comp">0</div><div class="slbl">compressões</div></div>
+        <div class="sbox"><div class="sval" id="s-tempo">00:00</div><div class="slbl">tempo</div></div>
+      </div>
+      <div class="log-box" id="log-box"><div style="color:var(--hint)">eventos do atendimento...</div></div>
+      <!-- Botão reiniciar — visível só durante troca de compressor -->
+      <button class="btn-action btn-red" id="btn-reiniciar" style="display:none;margin-bottom:8px" onclick="reiniciarCompressoes()">
+        ▶ Reiniciar compressões
+      </button>
+      <button class="samu-btn" onclick="callSamu()"><span class="samu-dot"></span>SAMU — 192</button>
+      <button class="btn-ghost" onclick="finishSBV()">Encerrar atendimento</button>
+    </div>
+  </div>
+
+  <!-- PASSO 7: RELATÓRIO -->
+  <div class="screen" id="sc-report">
+    <div class="card">
+      <div class="steps-row">
+        <div class="step-pip done"></div><div class="step-pip done"></div><div class="step-pip done"></div>
+        <div class="step-pip done"></div><div class="step-pip done"></div><div class="step-pip done"></div>
+      </div>
+      <span class="badge b-green"><span class="bdot" style="background:var(--green)"></span>atendimento encerrado</span>
+      <div class="instr-main" style="font-size:20px;margin-bottom:16px">Relatório</div>
+      <div id="report-body"></div>
+      <button class="btn-action btn-blue" style="margin-top:16px;margin-bottom:8px" onclick="saveReport()">Salvar e compartilhar</button>
+      <button class="btn-ghost" onclick="resetAll()">Novo atendimento</button>
+      <div class="saved-msg" id="saved-msg"></div>
+    </div>
+  </div>
+
+</div><!-- #app -->
+
+<script>
+'use strict';
+
+/* ── ESTADO ── */
+let actx, running=false, phase='idle';
+let cycleCount=0, totalComp=0, totalSec=0;
+let clockTimer, ventTimer, recheckTimer, stepTimer;
+let eventLog=[], startTime=null, gpsCoords=null;
+let modoVentilacao=true;
+
+/* ── METRÔNOMO PRECISO (Web Audio Scheduler) ── */
+const BPM=110, BEAT_SEC=60/BPM;
+let metroNext=0, metroRAF=null, metroIdx=0;
+
+/* ── ÁUDIO ── */
+function getAC(){
+  if(!actx) actx=new(window.AudioContext||window.webkitAudioContext)();
+  return actx;
+}
+function beepAt(f,d,t,v,when){
+  try{
+    const c=getAC(),o=c.createOscillator(),g=c.createGain();
+    o.connect(g);g.connect(c.destination);
+    o.type=t;o.frequency.value=f;
+    g.gain.setValueAtTime(v,when);
+    g.gain.exponentialRampToValueAtTime(0.001,when+d);
+    o.start(when);o.stop(when+d+0.02);
+  }catch(e){}
+}
+function beep(f=440,d=0.07,t='square',v=0.38){beepAt(f,d,t,v,getAC().currentTime)}
+function beepWarn(){[0,0.2,0.4].forEach(d=>beepAt(880,0.1,'sine',0.5,getAC().currentTime+d))}
+function beepVent(){beep(660,0.45,'sine',0.52)}
+function beepAlert(){[0,0.22,0.44].forEach(d=>beepAt(1047,0.12,'sine',0.55,getAC().currentTime+d))}
+
+/* ── VOZ ── */
+let isSpeaking=false;
+function speak(txt,onDone){
+  if(!window.speechSynthesis){if(onDone)onDone();return}
+  window.speechSynthesis.cancel();
+  isSpeaking=true;
+  voicePause();
+  // Janela cega: duração estimada da fala + 1.2s de margem
+  echoBlindUntil=Date.now()+Math.max(1500,txt.length*65)+1200;
+  const u=new SpeechSynthesisUtterance(txt);
+  u.lang='pt-BR';u.rate=1.05;u.volume=1;
+  u.onend=()=>{
+    isSpeaking=false;
+    echoBlindUntil=Date.now()+1200;
+    setTimeout(()=>{ voiceResume();if(onDone)onDone() },1200);
+  };
+  u.onerror=()=>{isSpeaking=false;setTimeout(()=>{voiceResume();if(onDone)onDone()},600)};
+  window.speechSynthesis.speak(u);
+}
+
+/* ── LOG ── */
+function logEv(msg){
+  const m=String(Math.floor(totalSec/60)).padStart(2,'0'),s=String(totalSec%60).padStart(2,'0');
+  eventLog.push({t:`${m}:${s}`,msg});
+  const box=document.getElementById('log-box');
+  if(box.firstChild&&box.firstChild.style&&box.firstChild.style.color)box.innerHTML='';
+  const row=document.createElement('div');row.className='log-row';
+  row.innerHTML=`<span class="log-time">[${m}:${s}]</span> ${msg}`;box.prepend(row);
+}
+
+/* ── GPS ── */
+function getGPS(){
+  if(!navigator.geolocation){document.getElementById('gps-line').textContent='GPS indisponível';return}
+  navigator.geolocation.getCurrentPosition(
+    p=>{gpsCoords={lat:p.coords.latitude.toFixed(5),lon:p.coords.longitude.toFixed(5)};
+        document.getElementById('gps-line').textContent=`${gpsCoords.lat}, ${gpsCoords.lon}`},
+    ()=>{document.getElementById('gps-line').textContent='GPS não obtido'}
+  );
+}
+
+/* ── NAVEGAÇÃO ── */
+function show(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+/* ── TIMER URGENTE CIRCULAR (passos 1 e 2) ──
+   Mostra contagem regressiva grande, muda cor nos últimos 3s,
+   avança automaticamente ao zerar.
+────────────────────────────────────────────── */
+let urgentTimers={};
+
+function startUrgentTimer(opts){
+  // opts: {numId, ringId, progId, noteId, cntId, seconds, onZero, autoAdvance}
+  const {numId,ringId,progId,noteId,cntId,seconds,onZero,autoAdvance=true}=opts;
+  clearInterval(urgentTimers[numId]);
+  const CIRC=389.6; // 2*PI*62
+  const startTs=Date.now();
+  const numEl=document.getElementById(numId);
+  const ringEl=document.getElementById(ringId);
+  const progEl=document.getElementById(progId);
+  const noteEl=noteId?document.getElementById(noteId):null;
+  const cntEl=cntId?document.getElementById(cntId):null;
+
+  urgentTimers[numId]=setInterval(()=>{
+    const elapsed=(Date.now()-startTs)/1000;
+    const t=Math.max(0,seconds-elapsed);
+    const tInt=Math.ceil(t);
+    if(numEl) numEl.textContent=tInt>0?tInt:'0';
+    if(cntEl) cntEl.textContent=tInt>0?tInt:'0';
+    // Anel circular
+    if(ringEl){
+      const offset=CIRC*(1-t/seconds);
+      ringEl.style.strokeDashoffset=offset;
+      if(t<=3){
+        ringEl.style.stroke='var(--red)';
+        ringEl.closest('.timer-svg-wrap').querySelector('.timer-center span').style.color='var(--red)';
+      } else {
+        ringEl.style.stroke='var(--amber)';
+        ringEl.closest('.timer-svg-wrap').querySelector('.timer-center span').style.color='var(--text)';
+      }
+    }
+    // Barra linear
+    if(progEl) progEl.style.width=Math.round((t/seconds)*100)+'%';
+    // Nota de auto-avanço
+    if(noteEl) noteEl.style.opacity=t<=5?'1':'0.5';
+
+    if(t<=3&&t>0) beep(t<=1?660:440,0.05,'sine',0.25);
+    if(t<=0){
+      clearInterval(urgentTimers[numId]);
+      beepWarn();
+      if(autoAdvance&&onZero) onZero();
+    }
+  },100);
+}
+
+function stopUrgentTimer(numId){
+  clearInterval(urgentTimers[numId]);
+}
+
+/* ── TIMER DE PASSO simples (SAMU) ── */
+function runStepTimer(numId,barId,circId,totalT,onEnd){
+  clearInterval(stepTimer);
+  const startTs=Date.now();
+  const numEl=document.getElementById(numId),barEl=document.getElementById(barId);
+  const circEl=circId?document.getElementById(circId):null;
+  stepTimer=setInterval(()=>{
+    const elapsed=Math.floor((Date.now()-startTs)/1000);
+    const t=Math.max(0,totalT-elapsed);
+    if(numEl)numEl.textContent=t>0?t:'—';
+    if(barEl)barEl.style.width=Math.round((t/totalT)*100)+'%';
+    if(t<=3&&circEl)circEl.classList.add('urgent');
+    if(t<=0){clearInterval(stepTimer);beepWarn();if(onEnd)onEnd()}
+  },250);
+}
+
+/* ── FLUXO DE PASSOS ── */
+function nextStep(from,result){
+  getAC();
+  Object.keys(urgentTimers).forEach(k=>clearInterval(urgentTimers[k]));
+  clearInterval(stepTimer);
+
+  if(from==='resposta'){
+    if(result==='comresp'){
+      speak('Paciente responsivo. Monitore e aguarde o S A M U.');
+      alert('Paciente responsivo.\nMonitore, posicione em decúbito lateral e aguarde o SAMU.');
+      return;
+    }
+    if(result==='soropulso'){
+      logEv('Pulso presente, sem respiração');
+      speak('Pulso presente. Ventilações de resgate a cada 5 segundos.');
+      alert('Ventilações de resgate:\n1 ventilação a cada 5–6 segundos\nReavalie o pulso a cada 2 minutos.');
+      return;
+    }
+    // sem resposta + sem pulso + sem respiração = PCR
+    logEv('PCR confirmada — avaliação inicial concluída em 10s');
+    speak('P C R confirmada. Ative o S A M U agora.');
+    show('sc-samu');
+    runStepTimer('tn-samu','pb-samu','tc-samu',30,()=>speak('Prossiga para a próxima etapa.'));
+  }
+  else if(from==='samu'){
+    logEv('SAMU acionado');
+    speak('Você se sente confortável em realizar ventilações?');
+    show('sc-ventilacao');
+  }
+}
+
+function escolherVentilacao(comVent){
+  getAC();
+  modoVentilacao=comVent;
+  logEv('Modo: '+(comVent?'30:2 com ventilação':'compressões contínuas'));
+  speak(comVent?'Ótimo. Posicione as mãos no centro do peito.':'Certo. Posicione as mãos e inicie somente compressões.');
+  show('sc-posicao');
+  // Auto-avanço de 5 segundos
+  let t=5;
+  const numEl=document.getElementById('aa-posicao-cnt');
+  const barEl=document.getElementById('pb-posicao');
+  const posTimer=setInterval(()=>{
+    t--;
+    if(numEl)numEl.textContent=t>0?t:'0';
+    if(barEl)barEl.style.width=Math.round((t/5)*100)+'%';
+    if(t<=0){clearInterval(posTimer);if(!running)startSBV()}
+  },1000);
+  // Guardar referência para cancelar se o usuário tocar antes
+  window._posTimer=posTimer;
+}
+
+/* ── INICIAR SBV ── */
+function startSBV(){
+  if(window._posTimer){clearInterval(window._posTimer);window._posTimer=null}
+  getAC();
+  running=true;startTime=new Date();eventLog=[];
+  cycleCount=0;totalComp=0;totalSec=0;
+  ['s-ciclos','s-comp'].forEach(id=>document.getElementById(id).textContent='0');
+  document.getElementById('s-tempo').textContent='00:00';
+  document.getElementById('sub-instr').textContent=modoVentilacao?'modo: 30:2 com ventilação':'modo: compressões contínuas';
+  show('sc-sbv');
+  logEv('SBV iniciado — '+(modoVentilacao?'30:2':'compressões contínuas'));
+  clockTimer=setInterval(()=>{
+    totalSec++;
+    document.getElementById('s-tempo').textContent=
+      String(Math.floor(totalSec/60)).padStart(2,'0')+':'+String(totalSec%60).padStart(2,'0');
+  },1000);
+  speak('Iniciando compressões. Comprima agora.',()=>doCompressions());
+}
+
+/* ── BADGE ── */
+function setBadge(cl,txt,dc){
+  const b=document.getElementById('pbadge'),dt=document.getElementById('pbadge-dot');
+  b.className='badge '+cl;document.getElementById('pbadge-txt').textContent=txt;
+  if(dc)dt.style.background=dc;dt.className='bdot'+(cl==='b-red'?' pulse':'');
+}
+function buildDots(n){const c=document.getElementById('dots');c.innerHTML='';for(let i=0;i<n;i++){const d=document.createElement('div');d.className='dot';d.id='d'+i;c.appendChild(d)}}
+function setDot(i,st){const d=document.getElementById('d'+i);if(!d)return;d.className='dot'+(st?' '+st:'')}
+function ringPulse(t){const r=document.getElementById('ring');if(r){r.classList.add(t==='c'?'pc':'pv');setTimeout(()=>r.classList.remove('pc','pv'),130)}}
+
+/* ── ANIMAÇÃO DAS MÃOS ── */
+function animateHands(down){
+  const hands=document.getElementById('hands-g');
+  const depthBar=document.getElementById('depth-bar');
+  if(!hands)return;
+  hands.setAttribute('transform',down?'translate(0,14)':'translate(0,0)');
+  if(depthBar)depthBar.style.width=down?'100%':'0%';
+}
+
+/* ── METRÔNOMO ── */
+function metroStop(){if(metroRAF){cancelAnimationFrame(metroRAF);metroRAF=null}}
+
+function metroTick(){
+  if(!running||phase!=='comp'){metroStop();return}
+  const c=getAC();
+  while(metroNext<c.currentTime+0.1){
+    if(metroIdx>=30){
+      metroStop();
+      const delay=Math.max(0,(metroNext-c.currentTime)*1000);
+      setTimeout(()=>{if(running)doVentilation()},delay);
+      return;
+    }
+    const i=metroIdx;
+    const beatDelay=Math.max(0,(metroNext-c.currentTime)*1000);
+    ((idx)=>{
+      setTimeout(()=>{
+        if(!running||phase!=='comp')return;
+        if(idx>0)setDot(idx-1,'dc');setDot(idx,'cur');
+        document.getElementById('ring-num').textContent=idx+1;
+        document.getElementById('prog-bar').style.width=Math.round(((idx+1)/30)*100)+'%';
+        animateHands(true);
+        setTimeout(()=>animateHands(false),BEAT_SEC*500);
+        totalComp++;document.getElementById('s-comp').textContent=totalComp;
+      },beatDelay);
+    })(i);
+    if(i===0){beepAt(880,0.09,'square',0.48,metroNext);beepAt(1100,0.07,'square',0.42,metroNext+0.12)}
+    else beepAt(440,0.06,'square',0.32,metroNext);
+    metroNext+=BEAT_SEC;metroIdx++;
+  }
+  metroRAF=requestAnimationFrame(metroTick);
+}
+
+function startMetro(){
+  metroStop();metroIdx=0;metroNext=getAC().currentTime+0.05;
+  metroRAF=requestAnimationFrame(metroTick);
+}
+
+/* ── COMPRESSÕES ── */
+function doCompressions(){
+  if(!running)return;
+  phase='comp';
+  setBadge('b-red','comprimir','var(--red)');
+  document.getElementById('instr').textContent='Comprima o tórax';
+  document.getElementById('sub-instr').textContent='5–6 cm · 110 bpm · deixe expandir completamente';
+  document.getElementById('ring-unit').textContent='110 bpm';
+  document.getElementById('prog-bar').style.background='var(--red)';
+  buildDots(30);startMetro();
+}
+
+/* ── VENTILAÇÕES ── */
+function beepVentSound(){
+  // Som de ventilação: tom suave crescente por 1 segundo simulando insuflação
+  try{
+    const c=getAC(),o=c.createOscillator(),g=c.createGain();
+    o.connect(g);g.connect(c.destination);
+    o.type='sine';o.frequency.setValueAtTime(220,c.currentTime);
+    o.frequency.linearRampToValueAtTime(180,c.currentTime+1.0);
+    g.gain.setValueAtTime(0,c.currentTime);
+    g.gain.linearRampToValueAtTime(0.4,c.currentTime+0.15);
+    g.gain.setValueAtTime(0.4,c.currentTime+0.85);
+    g.gain.linearRampToValueAtTime(0,c.currentTime+1.0);
+    o.start();o.stop(c.currentTime+1.05);
+  }catch(e){}
+}
+
+function doVentilation(){
+  if(!running)return;
+  animateHands(false);
+  if(!modoVentilacao){
+    cycleCount++;document.getElementById('s-ciclos').textContent=cycleCount;
+    logEv('Ciclo '+cycleCount+' (compressão contínua)');
+    if(cycleCount%5===0)doRecheck();else doCompressions(); // ← rodízio no ciclo 5
+    return;
+  }
+  phase='vent';
+  setBadge('b-blue','ventilar','var(--blue)');
+  document.getElementById('instr').textContent='Ventile 2 vezes';
+  document.getElementById('sub-instr').textContent='1 segundo cada · peito deve elevar';
+  document.getElementById('ring-unit').textContent='ventilação';
+  document.getElementById('prog-bar').style.background='var(--blue)';
+  buildDots(2);setDot(0,'cur');
+  document.getElementById('ring-num').textContent='1';
+  document.getElementById('prog-bar').style.width='50%';
+
+  speak('Ventile agora',()=>{
+    if(!running)return;
+    beepVentSound();  // som durante a 1ª ventilação (~1s)
+    ventTimer=setTimeout(()=>{
+      if(!running)return;
+      setDot(0,'dv');setDot(1,'cur');
+      document.getElementById('ring-num').textContent='2';
+      document.getElementById('prog-bar').style.width='100%';
+      speak('Segunda ventilação',()=>{
+        if(!running)return;
+        beepVentSound();  // som durante a 2ª ventilação (~1s)
+        ventTimer=setTimeout(()=>{
+          if(!running)return;
+          setDot(1,'dv');
+          cycleCount++;document.getElementById('s-ciclos').textContent=cycleCount;
+          logEv('Ciclo '+cycleCount+' completo');
+      if(cycleCount%5===0)doRecheck();else doCompressions(); // ← rodízio no ciclo 5 (~2 min AHA)
+        },1200);
+      });
+    },1200);
+  });
+}
+
+/* ── TROCA DE COMPRESSOR a cada 5 ciclos (~2 min) ── */
+function doRecheck(){
+  if(!running)return;
+  phase='check';
+  setBadge('b-amber','trocar compressor','var(--amber)');
+  document.getElementById('instr').textContent='Trocar compressor';
+  document.getElementById('sub-instr').textContent='Verifique pulso e respiração · máx. 10 seg';
+  document.getElementById('prog-bar').style.background='var(--amber)';
+  document.getElementById('prog-bar').style.width='100%';
+  document.getElementById('ring-unit').textContent='segundos';
+  document.getElementById('btn-reiniciar').style.display='block'; // mostra botão
+  buildDots(0);
+  beepAlert();
+  logEv('Ciclo '+cycleCount+' — troca de compressor');
+
+  speak('Troque o compressor. Verifique pulso e respiração. Máximo dez segundos.',()=>{
+    if(!running||phase!=='check')return;
+    const startTs=Date.now(), TOTAL=10;
+    const CIRC=2*Math.PI*62; // para o SVG do anel se houver
+
+    recheckTimer=setInterval(()=>{
+      if(phase!=='check'){clearInterval(recheckTimer);return}
+      const elapsed=(Date.now()-startTs)/1000;
+      const t=Math.max(0, TOTAL-elapsed);
+      const tInt=Math.ceil(t);
+
+      document.getElementById('ring-num').textContent=tInt>0?tInt:'0';
+      document.getElementById('prog-bar').style.width=Math.round((t/TOTAL)*100)+'%';
+
+      // Bipes de alerta nos últimos 3s
+      if(tInt<=3&&tInt>0) beep(tInt===1?660:440,0.06,'sine',0.3);
+
+      if(t<=0){
+        clearInterval(recheckTimer);
+        if(running&&phase==='check') reiniciarCompressoes();
+      }
+    },200);
+  });
+}
+
+/* Reinicia compressões — chamado pelo botão, voz ou auto-avanço */
+function reiniciarCompressoes(){
+  if(!running)return;
+  clearInterval(recheckTimer);
+  document.getElementById('btn-reiniciar').style.display='none';
+  logEv('Compressões reiniciadas');
+  speak('Retome as compressões.',()=>{ if(running) doCompressions(); });
+}
+
+function declareROSC(){
+  clearInterval(recheckTimer);metroStop();running=false;clearInterval(clockTimer);
+  document.getElementById('btn-reiniciar').style.display='none';
+  logEv('Sinais de vida detectados');
+  speak('Sinais de vida detectados. Mantenha via aérea aberta. Posicione em decúbito lateral. Aguarde o S A M U.');
+  buildReport();show('sc-report');
+}
+
+/* ── ENCERRAR ── */
+function finishSBV(){
+  running=false;metroStop();
+  clearTimeout(ventTimer);clearInterval(recheckTimer);clearInterval(clockTimer);
+  document.getElementById('btn-reiniciar').style.display='none';
+  if(window.speechSynthesis)window.speechSynthesis.cancel();
+  speak('Atendimento encerrado. Aguarde o S A M U.');
+  buildReport();show('sc-report');
+}
+
+/* ── RELATÓRIO ── */
+function buildReport(){
+  const now=new Date(),dur=startTime?Math.round((now-startTime)/1000):totalSec;
+  const m=String(Math.floor(dur/60)).padStart(2,'0'),s=String(dur%60).padStart(2,'0');
+  const rows=[
+    ['Data e hora',startTime?startTime.toLocaleString('pt-BR'):'—'],
+    ['Duração total',`${m}:${s}`],
+    ['Modo',modoVentilacao?'30:2 com ventilação':'compressões contínuas'],
+    ['Ciclos',cycleCount],['Compressões',totalComp],
+    ['Protocolo','SBV AHA 2020 — adulto'],
+    ['GPS',gpsCoords?`${gpsCoords.lat}, ${gpsCoords.lon}`:'não obtida'],
+  ];
+  const b=document.getElementById('report-body');
+  b.innerHTML=rows.map(([l,v])=>`<div class="report-row"><span class="r-lbl">${l}</span><span class="r-val">${v}</span></div>`).join('');
+  if(eventLog.length){
+    b.innerHTML+=`<div class="report-events-title">eventos registrados</div>`;
+    b.innerHTML+=eventLog.map(e=>`<div class="report-event"><span style="color:var(--muted)">[${e.t}]</span> ${e.msg}</div>`).join('');
+  }
+}
+
+async function saveReport(){
+  const now=new Date(),dur=startTime?Math.round((now-startTime)/1000):totalSec;
+  const data={ts:startTime?startTime.toISOString():now.toISOString(),duracao_seg:dur,ciclos:cycleCount,compressoes:totalComp,gps:gpsCoords,protocolo:'SBV-AHA-2020',modo:modoVentilacao?'30:2':'continuo',eventos:eventLog};
+  try{localStorage.setItem('atend:'+Date.now(),JSON.stringify(data))}catch(e){}
+  try{
+    await fetch('/api/atendimentos',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+    document.getElementById('saved-msg').textContent='Atendimento salvo no servidor';
+  }catch(e){document.getElementById('saved-msg').textContent='Salvo localmente (sem conexão)'}
+  const txt=`Atendimento SBV\n${data.ts}\nDuração: ${Math.floor(dur/60)}min ${dur%60}s\nModo: ${data.modo}\nCiclos: ${cycleCount} | Compressões: ${totalComp}\nGPS: ${gpsCoords?gpsCoords.lat+', '+gpsCoords.lon:'não obtida'}`;
+  if(navigator.share)navigator.share({title:'Relatório SBV',text:txt}).catch(()=>{});
+  else if(navigator.clipboard)navigator.clipboard.writeText(txt).then(()=>{document.getElementById('saved-msg').textContent='Copiado para área de transferência'}).catch(()=>{});
+}
+
+function callSamu(){getAC();beep(660,0.1,'sine',0.35);logEv('SAMU 192 acionado');window.location.href='tel:192'}
+
+function resetAll(){
+  modoVentilacao=true;
+  Object.keys(urgentTimers).forEach(k=>clearInterval(urgentTimers[k]));
+  voiceStop();
+  show('sc-resposta');
+  startUrgentTimer({
+    numId:'tn-resp',ringId:'ring1-fg',progId:'pb-resp',
+    noteId:'aa-note1',cntId:'aa-cnt1',seconds:10,
+    autoAdvance:true,
+    onZero:()=>nextStep('resposta','semresp')
+  });
+  speak('Verifique a resposta do paciente. Chame, sacuda e palpe o pulso.',()=>setTimeout(voiceStart,400));
+}
+
+/* ── RECONHECIMENTO DE VOZ — comandos específicos ──
+   Palavras únicas por tela, foneticamente distintas.
+   Microfone com AEC de hardware para reduzir ruído.
+   Janela cega de 1.5s após o app falar.
+────────────────────────────────────────────────── */
+let recog=null, voiceActive=false, voiceRestart=true, voicePaused=false;
+let echoBlindUntil=0, micStream=null, voiceFbTimer=null;
+
+const VOICE_CMDS={
+  'sc-resposta':[
+    {words:['sem resposta','sem pulso'],        action:()=>nextStep('resposta','semresp')},
+    {words:['tem pulso'],                        action:()=>nextStep('resposta','soropulso')},
+    {words:['responsivo','está bem','acordou'], action:()=>nextStep('resposta','comresp')},
+  ],
+  'sc-samu':[
+    {words:['ligar samu','ligar para o samu','samu acionado'], action:()=>nextStep('samu','ok')},
+  ],
+  'sc-ventilacao':[
+    {words:['realizar ventilações','sim'],       action:()=>escolherVentilacao(true)},
+    {words:['somente compressões','não'],        action:()=>escolherVentilacao(false)},
+  ],
+  'sc-posicao':[
+    {words:['posicionado','iniciar compressões'],  action:()=>startSBV()},
+  ],
+  'sc-sbv':[
+    {words:['reiniciar as compressões','reiniciar compressões','reiniciar'], action:()=>reiniciarCompressoes()},
+    {words:['encerrar','finalizar'],             action:()=>finishSBV()},
+    {words:['retornou','pulso','voltou'],        action:()=>declareROSC()},
+  ],
+};
+
+function curScreen(){const s=document.querySelector('.screen.active');return s?s.id:null}
+
+function voiceSetStatus(st){
+  const el=document.getElementById('voice-pill');if(!el)return;
+  const dot=el.querySelector('.vp-dot'),lbl=el.querySelector('.vp-lbl');
+  const labels={idle:'voz ativa',listening:'ouvindo...',heard:'entendido ✓',paused:'aguardando...',error:'sem microfone'};
+  if(dot)dot.className='vp-dot '+st;
+  if(lbl)lbl.textContent=labels[st]||'voz';
+}
+
+function voiceFeedback(txt){
+  const el=document.getElementById('voice-heard');if(!el)return;
+  el.textContent='"'+txt+'"';el.style.opacity='1';
+  clearTimeout(voiceFbTimer);
+  voiceFbTimer=setTimeout(()=>{el.style.opacity='0'},2500);
+}
+
+function voicePause(){
+  voicePaused=true;
+  try{if(recog&&voiceActive)recog.abort()}catch(e){}
+  voiceSetStatus('paused');
+}
+
+function voiceResume(){
+  voicePaused=false;
+  if(voiceRestart&&!voiceActive)setTimeout(voiceStart,400);
+}
+
+async function initMic(){
+  if(micStream)return micStream;
+  try{
+    micStream=await navigator.mediaDevices.getUserMedia({
+      audio:{echoCancellation:{ideal:true},noiseSuppression:{ideal:true},autoGainControl:{ideal:true},channelCount:{ideal:1}}
+    });
+    return micStream;
+  }catch(e){return null}
+}
+
+function voiceStart(){
+  if(!('webkitSpeechRecognition' in window)&&!('SpeechRecognition' in window)){voiceSetStatus('error');return}
+  if(voiceActive||voicePaused)return;
+  initMic().then(()=>{
+    if(voicePaused||voiceActive)return;
+    const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+    recog=new SR();
+    recog.lang='pt-BR';recog.continuous=false;recog.interimResults=false;recog.maxAlternatives=5;
+    recog.onstart=()=>{voiceActive=true;voiceSetStatus('listening')};
+    recog.onresult=(e)=>{
+      const alts=[];
+      for(let i=0;i<e.results[0].length;i++)alts.push(e.results[0][i].transcript.toLowerCase().trim());
+      const transcript=alts.join(' ');
+      // Janela cega: ignorar se app acabou de falar
+      if(Date.now()<echoBlindUntil){logEv('Eco ignorado');return}
+      voiceSetStatus('heard');
+      voiceFeedback(alts[0]);
+      logEv('Voz: "'+alts[0]+'"');
+      const cmds=VOICE_CMDS[curScreen()]||[];
+      // Ordenar por frase mais longa primeiro para evitar falsos positivos
+      const sorted=[...cmds].sort((a,b)=>Math.max(...b.words.map(w=>w.length))-Math.max(...a.words.map(w=>w.length)));
+      let matched=false;
+      for(const cmd of sorted){
+        if(cmd.words.some(w=>transcript.includes(w))){cmd.action();matched=true;break}
+      }
+      if(!matched)beep(300,0.08,'sine',0.15);
+    };
+    recog.onerror=(e)=>{
+      voiceActive=false;
+      if(e.error==='not-allowed'||e.error==='service-not-allowed'){voiceSetStatus('error');voiceRestart=false;return}
+      voiceSetStatus('idle');
+      if(voiceRestart&&!voicePaused)setTimeout(voiceStart,1000);
+    };
+    recog.onend=()=>{
+      voiceActive=false;
+      if(!voicePaused)voiceSetStatus('idle');
+      if(voiceRestart&&!voicePaused)setTimeout(voiceStart,500);
+    };
+    try{recog.start()}catch(e){voiceActive=false;if(voiceRestart&&!voicePaused)setTimeout(voiceStart,1000)}
+  });
+}
+
+function voiceStop(){
+  voiceRestart=false;voiceActive=false;voicePaused=false;
+  try{if(recog)recog.abort()}catch(e){}
+  voiceSetStatus('idle');
+}
+
+/* ── INIT ── */
+window.addEventListener('DOMContentLoaded',()=>{
+  getGPS();
+  startUrgentTimer({
+    numId:'tn-resp',ringId:'ring1-fg',progId:'pb-resp',
+    noteId:'aa-note1',cntId:'aa-cnt1',seconds:10,
+    autoAdvance:true,
+    onZero:()=>nextStep('resposta','semresp')
+  });
+  speak('Verifique a resposta do paciente. Chame, sacuda e palpe o pulso.');
+  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+  // Inicia microfone com delay para não captar a voz do app
+  setTimeout(voiceStart,3500);
+});
+</script>
+</body>
+</html>
